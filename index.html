@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4대보험 계산기 2027 · 근로자·사업주 부담금 (국민연금·건강·고용·산재)</title>
+<meta name="description" content="월급을 넣으면 2027년 4대보험료를 근로자·사업주 부담으로 나눠 바로 계산합니다. 국민연금 10%, 건강보험 7.19%, 장기요양, 고용보험 규모별·산재보험 업종별 요율 반영. 사대보험 계산기.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/insurance-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="4대보험 계산기 2027 — 근로자·사업주 부담금">
+<meta property="og:description" content="국민연금·건강·장기요양·고용·산재보험료를 2027년 요율로 근로자·사업주 몫까지 나눠 계산합니다.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/insurance-calc/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  .card h2 { margin-top:0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  label.inline { display:flex; gap:8px; align-items:center; font-weight:400; }
+  label.inline input { width:auto; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  .warn { color:var(--warn); font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+</style>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>4대보험 계산기 (2027년 요율)</h1>
+<p class="sub">월 보수를 넣으면 국민연금·건강보험·장기요양보험·고용보험·산재보험료를 <b>근로자 부담</b>과 <b>사업주 부담</b>으로 나눠 계산합니다. 직원 한 명을 쓸 때 회사가 실제로 쓰는 총인건비도 함께 보여 줍니다.</p>
+
+<section class="card" aria-label="4대보험 계산">
+  <label for="pay">월 보수 (비과세 제외, 원)</label><input id="pay" type="number" inputmode="numeric" min="0" step="10000" value="3000000">
+  <p class="sub">식대 월 20만원 같은 비과세 수당은 빼고 넣으세요. 연봉이면 12로 나눈 금액입니다.</p>
+  <label for="stab">회사 규모 (고용보험 사업주 추가분)</label><select id="stab"></select>
+  <label for="sj">업종 (산재보험, 2026년도 고시 요율)</label><select id="sj"></select>
+  <label class="inline"><input id="plan" type="checkbox"> 2027 고용보험 인상안 적용 (실업급여 1.8%→2.0%, 아직 미확정)</label>
+  <table id="out"></table>
+  <p class="sub" id="note"></p>
+</section>
+
+<a class="next" href="/salary-calc/">소득세까지 뺀 실제 월급은 → 연봉 실수령액 계산기</a>
+
+<article>
+<h2>2027년 4대보험 요율 한눈에</h2>
+<table>
+  <tr><th>보험</th><th>근로자</th><th>사업주</th></tr>
+  <tr><td>국민연금 (기준소득월액 41만~659만원)</td><td>5%</td><td>5%</td></tr>
+  <tr><td>건강보험</td><td>3.595%</td><td>3.595%</td></tr>
+  <tr><td>장기요양보험 (건강보험료 × 0.9994/7.19)</td><td>약 0.4997%</td><td>약 0.4997%</td></tr>
+  <tr><td>고용보험 실업급여</td><td>0.9%</td><td>0.9%</td></tr>
+  <tr><td>고용안정·직업능력개발 (회사 규모별)</td><td>없음</td><td>0.25~0.85%</td></tr>
+  <tr><td>산재보험 (업종별 + 출퇴근재해 0.06%)</td><td>없음</td><td>0.5~18.5%</td></tr>
+</table>
+<p>국민연금은 2025년 연금개혁으로 2026년 9.5%에서 해마다 0.5%포인트씩 올라 2027년에 <b>10%</b>가 됩니다. 근로자와 회사가 5%씩 냅니다. 건강보험료율은 2027년에도 7.19%로 동결됐고, 장기요양보험료율은 소득 대비 0.9994%로 정해졌습니다. 장기요양보험료는 따로 곱하지 않고 건강보험료에 0.9994/7.19(약 13.9%)를 곱해 구합니다.</p>
+
+<h2>고용보험은 왜 회사가 더 내나요</h2>
+<p>고용보험은 실업급여 몫 1.8%를 근로자와 회사가 0.9%씩 나눠 내고, 회사는 여기에 <b>고용안정·직업능력개발사업</b> 몫을 혼자 더 냅니다. 상시근로자 150명 미만이면 0.25%, 150명 이상 우선지원대상기업은 0.45%, 150명 이상 1천명 미만은 0.65%, 1천명 이상과 국가·지자체 사업은 0.85%입니다(고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률 시행령 제12조). 산재보험은 전액 회사가 내며, 업종별 요율에 출퇴근 재해 요율 0.06%를 더합니다.</p>
+
+<h2>2027년 고용보험료 인상안 (미확정)</h2>
+<p>고용노동부는 2026년 9월 실업급여 요율을 1.8%에서 2.0%로 올려 근로자·회사가 0.1%포인트씩 더 내는 개편안을 내고, 같은 달 22일 시행령 개정안을 입법예고했습니다. 2026년 12월 6일 현재 국가법령정보센터의 현행 조문은 여전히 1천분의 18(1.8%)이라 이 계산기는 0.9%를 기본으로 씁니다. 인상분을 미리 보고 싶다면 위의 체크박스를 켜세요. 월 300만원이면 근로자 부담이 3,000원 늘어납니다. 개정령이 공포되면 기본값을 바로 바꾸겠습니다.</p>
+
+<h2>계산 예시 (2027년 요율, 150명 미만 도소매업)</h2>
+<ul>
+  <li><b>월 300만원</b>: 국민연금 150,000원, 건강보험 107,850원, 장기요양 14,990원, 고용보험 27,000원 → <b>근로자 299,840원</b>. 회사는 고용보험 34,500원과 산재보험 25,800원(0.86%)을 더해 <b>333,140원</b>을 내고, 총인건비는 3,333,140원입니다.</li>
+  <li><b>2027년 최저임금 월급 2,236,300원</b>(시급 10,700원 × 209시간): 근로자 223,480원, 회사 248,300원.</li>
+  <li><b>월 500만원, 150명 이상 우선지원대상 제조업(기계기구 1.3%)</b>: 근로자 499,730원, 회사 590,230원.</li>
+  <li><b>월 800만원, 150~1천명 서비스업</b>: 국민연금은 상한 659만원 기준이라 329,500원에서 멈춥니다. 근로자 729,070원, 회사 833,870원.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<h3>이 금액과 실제 급여명세서가 조금 다른 이유는요?</h3>
+<p>국민연금은 전년도 소득으로 정한 기준소득월액을 7월부터 1년간 쓰고, 건강보험도 전년도 보수로 매긴 뒤 다음 해 4월 정산합니다. 그래서 이번 달 월급이 바뀌어도 보험료는 바로 안 바뀔 수 있습니다. 이 계산기는 끝수를 10원 미만 버림으로 처리했습니다(가정).</p>
+<h3>비과세 식대도 보험료에 들어가나요?</h3>
+<p>월 20만원까지의 식대처럼 소득세가 비과세되는 금액은 보통 4대보험 보수에서도 빠집니다. 그래서 입력칸에 비과세를 뺀 금액을 넣게 했습니다.</p>
+<h3>산재보험 업종은 어떻게 고르나요?</h3>
+<p>회사 사업자등록 업종이 아니라 근로복지공단이 정한 사업종류로 정해집니다. 고용·산재보험 토탈서비스나 보험료 고지서에서 확인할 수 있습니다. 2027년 업종별 요율은 연말에 고시되며, 지금은 2026년 고시값(평균 1.47%)을 씁니다.</p>
+<h3>두루누리 지원이나 상한액은 반영되나요?</h3>
+<p>10인 미만 사업장의 두루누리 사회보험료 지원, 건강보험료 상·하한, 60세 이상 국민연금 제외 같은 예외는 넣지 않았습니다. 정확한 금액은 <a href="https://www.4insure.or.kr" rel="nofollow">4대사회보험 정보연계센터</a> 모의계산으로 확인하세요.</p>
+
+<div class="src">
+  <b>적용 기준</b>: 2027년 국민연금 10%(기준소득월액 41만~659만원, 2026.7~2027.6), 건강보험 7.19%, 장기요양 0.9994%, 고용보험 시행령 제12조(실업급여 1.8%, 고용안정 0.25/0.45/0.65/0.85%), 산재보험 2026년도 사업종류별 요율 + 출퇴근 0.06%<br>
+  <b>출처</b>: <a href="https://www.law.go.kr/법령/고용보험및산업재해보상보험의보험료징수등에관한법률시행령" rel="nofollow">국가법령정보센터 보험료징수법 시행령</a> · <a href="https://www.data.go.kr/data/15068737/fileData.do" rel="nofollow">고용노동부 사업종류별 산재보험요율(공공데이터포털)</a> · <a href="https://moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20260900688" rel="nofollow">보험료징수법 시행령 개정안 입법예고(2026-09-22)</a> · 국민연금·건강·장기요양 출처는 <a href="/salary-calc/">연봉 실수령액 계산기</a> 기준 박스 참고<br>
+  <b>최종 확인일</b>: 2026-12-06 (요율은 매년 12월과 1월에 다시 확인합니다)
+</div>
+
+<h2>다른 계산기</h2>
+<a class="next" href="/alba-calc/">알바·직원 시급 월급 → 주휴수당·알바 월급 계산기</a>
+<a class="next" href="/severance-calc/">퇴직금 미리 계산 → 퇴직금 계산기</a>
+<a class="next" href="/yearend-calc/">1월 환급액 → 연말정산 계산기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<!-- tool-nav -->
+<nav aria-label="무료 계산기 전체" style="margin:28px 0 0;padding:14px 16px;border-top:1px solid #d0d7de;font-size:.92rem;line-height:1.9"><b>무료 계산기 전체</b><br><a href="/alba-calc/">주휴수당·알바 월급 계산기</a> · <a href="/salary-calc/">연봉 실수령액 계산기</a> · <a href="/severance-calc/">퇴직금 계산기</a> · <a href="/leave-calc/">연차 계산기</a> · <a href="/savings-calc/">예금·적금 이자 계산기</a> · <a href="/pyeong-calc/">평수 계산기</a> · <a href="/percent-calc/">퍼센트 계산기</a> · <a href="/char-count/">글자수 세기</a> · <a href="/age-calc/">만 나이 계산기</a> · <a href="/brokerage-fee/">중개수수료(복비) 계산기</a> · <a href="/date-calc/">날짜·D-day·영업일 계산기</a> · <a href="/loan-calc/">대출 이자 계산기</a> · <a href="/vat-calc/">부가세 계산기</a> · <a href="/discharge-calc/">전역일 계산기</a> · <a href="/bmi-calc/">BMI·비만도 계산기</a> · <a href="/car-tax/">자동차세 계산기</a> · <a href="/yearend-calc/">연말정산 계산기</a> · <a href="/">계산기 모음 홈</a></nav>
+<!-- /tool-nav -->
+<footer>
+  이 계산기는 참고용입니다. 실제 보험료는 기준소득월액·보수월액 결정 방식, 정산, 지원 제도에 따라 다를 수 있습니다. 정확한 금액은 국민연금공단·국민건강보험공단·근로복지공단에 확인하세요.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/insurance-calc.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="ins.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var won = function (n) { return Math.round(n).toLocaleString('ko-KR') + '원'; };
+var row = function (k, w, e, big) { return '<tr' + (big ? ' class="big"' : '') + '><td>' + k + '</td><td>' + w + '</td><td>' + e + '</td></tr>'; };
+INS.stability.forEach(function (s) { var o = document.createElement('option'); o.value = s[1]; o.textContent = s[0] + ' (' + (s[1] * 100).toFixed(2) + '%)'; $('stab').appendChild(o); });
+INS.sanjae.forEach(function (s) { var o = document.createElement('option'); o.value = s[1]; o.textContent = s[0] + ' (' + s[1] + '%)'; $('sj').appendChild(o); });
+function render() {
+  var pay = Math.max(0, Math.floor(+$('pay').value || 0));
+  var r = insurance(pay, +$('stab').value, +$('sj').value, $('plan').checked);
+  $('out').innerHTML = '<tr><th>항목</th><th>근로자</th><th>사업주</th></tr>' +
+    row('국민연금', won(r.pension), won(r.pension)) + row('건강보험', won(r.health), won(r.health)) +
+    row('장기요양보험', won(r.ltc), won(r.ltc)) + row('고용보험', won(r.employW), won(r.employE)) +
+    row('산재보험', '0원', won(r.sanjae)) + row('합계', won(r.worker), won(r.employer), true) +
+    row('세전 차감 후 월급 / 총인건비', won(r.net), won(r.cost));
+  $('note').textContent = '국민연금 기준소득월액 ' + r.pBase.toLocaleString('ko-KR') + '원 적용. 근로자·사업주 합계 ' + won(r.total) + '. 소득세는 빠져 있습니다.';
+}
+['pay', 'stab', 'sj', 'plan'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+render();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
